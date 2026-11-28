@@ -1,5 +1,3 @@
-import posthog from "posthog-js";
-
 // ─── Event schema ─────────────────────────────────────────────────────────────
 // Every custom event the site sends, defined once. `track()` only accepts these names,
 // with these properties, so a typo is a compile error rather than a silently lost event.
@@ -34,23 +32,58 @@ declare global {
 // ─── Setup ────────────────────────────────────────────────────────────────────
 // PostHog runs for everyone but stores nothing on the visitor's device (memory only, no cookies),
 // so each visit counts on its own. Google Analytics sets cookies, so it loads only after consent.
+//
+// PostHog's library is large (~126 KB compressed). Loading it up front blocked the page for
+// ~0.8 s on a mid-range phone, so it is downloaded only after the page has loaded and the
+// browser is idle. Events tracked before then wait in `queue` and are sent once it's ready.
+type PostHogClient = typeof import("posthog-js").default;
+let posthog: PostHogClient | null = null;
+const queue: [AnalyticsEvent, object][] = [];
+
 export function initAnalytics() {
-  if (POSTHOG_KEY) {
-    posthog.init(POSTHOG_KEY, {
+  if (POSTHOG_KEY) whenIdleAfterLoad(loadPostHog);
+  if (getConsent() === "granted") loadGoogleAnalytics();
+}
+
+function whenIdleAfterLoad(run: () => void) {
+  const idle = () =>
+    "requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 1500);
+  if (document.readyState === "complete") idle();
+  else window.addEventListener("load", idle, { once: true });
+}
+
+async function loadPostHog() {
+  try {
+    const { default: client } = await import("posthog-js");
+    client.init(POSTHOG_KEY!, {
       api_host: POSTHOG_HOST,
       defaults: "2026-05-30", // includes page views on client-side navigation
       persistence: "memory",
+      // Only page views, autocaptured clicks and our own events are used.
+      // These add-ons each download and run extra code, so they stay off.
       disable_session_recording: true,
       disable_surveys: true,
+      disable_web_experiments: true,
+      advanced_disable_flags: true, // no feature flags on this site, so skip that request
+      capture_heatmaps: false,
+      capture_dead_clicks: false,
+      capture_performance: false,
+      capture_exceptions: false,
     });
+    posthog = client;
+    for (const [event, props] of queue.splice(0)) client.capture(event, props);
+  } catch {
+    // Blocked by an ad blocker or offline: carry on without PostHog.
   }
-  if (getConsent() === "granted") loadGoogleAnalytics();
 }
 
 /** Send one event to every analytics tool that is switched on. Never throws. */
 export function track<E extends AnalyticsEvent>(event: E, props: AnalyticsEvents[E]) {
   try {
-    if (POSTHOG_KEY) posthog.capture(event, props);
+    if (POSTHOG_KEY) {
+      if (posthog) posthog.capture(event, props);
+      else queue.push([event, props]);
+    }
     if (window.gtag && GA_EVENTS.includes(event)) window.gtag("event", event, props);
   } catch {
     // Analytics must never break the page.
