@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { Figure } from "@/components/Figure";
@@ -149,6 +150,14 @@ export default function Home() {
         <section id="about" className="grid scroll-mt-8 grid-cols-12 gap-6 border-t border-rule py-16 sm:py-24">
           <div className="col-span-12 lg:col-span-4">
             <Label>05 · About</Label>
+            <Image
+              src="/media/about/portrait.webp"
+              alt="Daniel B. Benito"
+              width={360}
+              height={360}
+              sizes="(min-width: 1024px) 176px, 128px"
+              className="mt-6 size-32 rounded-full border border-rule object-cover lg:size-44"
+            />
           </div>
           <div className="col-span-12 lg:col-span-8">
             <p className="max-w-2xl text-lg leading-relaxed">
