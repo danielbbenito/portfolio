@@ -59,6 +59,28 @@ Accessibility, Best Practices and SEO: 100 on all three pages. (The 404 page can
 
 **Change 2:** import PostHog's "slim" build (`posthog-js/dist/module.slim`), which leaves out add-ons the site doesn't use. The PostHog chunk drops from 368 KB to 154 KB of code. Preview deployments don't load PostHog, so this can only be measured live after merging.
 
-**After change 2 (live):** _to measure, 5 runs per page._
+**After change 2 (live, PR #16):**
+
+Local Lighthouse, 5 runs per page, mobile:
+
+| Page | Median TBT | Runs (TBT) |
+|---|---|---|
+| `/` | 983 ms | 546 / 899 / 1,093 / 982 / 997 |
+| `/voidauto` | 929 ms | 1,139 / 1,499 / 600 / 929 / 152 |
+| `/how-this-site-was-built` | 1,472 ms | 1,072 / 2,404 / 912 / 1,472 / 2,609 |
+
+The PostHog task itself shrank to 230–260 ms (from 400–1,000 ms). The largest blockers in these runs were React and Next.js framework chunks, which took 400–800 ms here and under 300 ms in earlier runs, with no change to that code. The home page, unchanged apart from analytics, went from 74 ms to 983 ms. Conclusion: local runs on this machine are too noisy to compare. Lighthouse's simulated mobile CPU scales whatever the local machine is doing.
+
+**PageSpeed Insights (Lighthouse on Google's servers), mobile, 2026-11-29, one run per page:**
+
+| Page | Perf | TBT | LCP | CLS |
+|---|---|---|---|---|
+| `/` | 100 | 20 ms | 0.9 s | 0 |
+| `/voidauto` | 100 | 20 ms | 0.9 s | 0 |
+| `/how-this-site-was-built` | 100 | 50 ms | 0.9 s | 0 |
+
+Accessibility, Best Practices and SEO: 100 on each. These are the numbers quoted on the site and in the résumé. There's no PageSpeed Insights "before" run, so the public claim is the current result, not a before/after.
+
+**Method from here:** measure with PageSpeed Insights (or the PSI API with a key) instead of local Lighthouse, and record several runs.
 
 Home page CLS per run: 0.001 / 0.052 / 0.052. In the 0.052 runs the `#work` section moved down, most likely when the web font swapped in and the intro text above it grew taller (Lighthouse names the font file as the cause in run 1). Under Lighthouse's 0.1 "good" threshold; not changed.

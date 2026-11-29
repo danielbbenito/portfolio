@@ -143,4 +143,4 @@ One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 
 **Decision:** Option 2. This replaces the earlier choice to start PostHog in `instrumentation-client.ts` before the page becomes interactive.
 
-**Result:** First measured live (median of 3 runs): `/voidauto` mobile 75 → 93, TBT 1,235 → 310 ms. At the launch check the same page measured 985 ms: deferring the work moves the task but doesn't remove it, so results depend on timing. Follow-up: switched to PostHog's slim build (368 KB → 154 KB of code), to be measured live. Details: `docs/performance.md`.
+**Result:** First measured live (median of 3 runs): `/voidauto` mobile 75 → 93, TBT 1,235 → 310 ms. At the launch check the same page measured 985 ms: deferring the work moves the task but doesn't remove it, so results depend on timing. Follow-up: switched to PostHog's slim build (368 KB → 154 KB of code). Local runs then turned out too noisy to compare, so the final check used PageSpeed Insights (Lighthouse on Google's servers): every page scores 100 on mobile, with 20–50 ms blocking time. Details: `docs/performance.md`.
