@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Figure } from "@/components/Figure";
 import { Label } from "@/components/Label";
 import { TitleBlock } from "@/components/TitleBlock";
+import { getLiveStats } from "@/lib/live-stats";
 
 export const metadata: Metadata = {
   title: "How this site was built — Daniel B. Benito",
@@ -80,6 +81,67 @@ function Box({ name, detail, accent = false }: { name: string; detail: string; a
       <p className="font-semibold">{name}</p>
       <p className="mt-1 font-mono text-xs text-mute">{detail}</p>
     </div>
+  );
+}
+
+// Live numbers from PostHog, fetched on the server and cached (see lib/live-stats.ts).
+async function LiveNumbers() {
+  const stats = await getLiveStats();
+  const dashboardUrl = process.env.POSTHOG_PUBLIC_DASHBOARD_URL;
+
+  if (!stats) {
+    return (
+      <p className="max-w-2xl leading-relaxed text-mute">
+        The live numbers are unavailable right now.
+      </p>
+    );
+  }
+
+  const pct = (part: number, whole: number) =>
+    whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—";
+  const updated = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(stats.updatedAt));
+
+  const items: [string, number, string?][] = [
+    ["Visits · 7 days", stats.visits7d],
+    ["Visits · 30 days", stats.visits30d],
+    ["Opened the case study", stats.caseStudyVisitors30d, `${pct(stats.caseStudyVisitors30d, stats.visits30d)} of visits`],
+    ["Sent a message", stats.contactVisitors30d, `${pct(stats.contactVisitors30d, stats.visits30d)} of visits`],
+    ["Résumé downloads", stats.resumeDownloads30d],
+  ];
+
+  return (
+    <>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+        {items.map(([label, value, note]) => (
+          <div key={label} className="border-t border-rule pt-4">
+            <dt className="font-mono text-xs uppercase tracking-wider text-mute">{label}</dt>
+            <dd className="mt-2 text-4xl font-black tabular-nums">{value.toLocaleString("en-US")}</dd>
+            {note && <dd className="mt-1 font-mono text-xs text-mute">{note}</dd>}
+          </div>
+        ))}
+      </dl>
+      <p className="mt-8 max-w-2xl text-sm leading-relaxed text-mute">
+        Updated {updated} UTC. The last three are for the past 30 days. PostHog runs without cookies,
+        so a visit is one browsing session, not one person, and my own visits are included.
+      </p>
+      {dashboardUrl && (
+        <p className="mt-6 font-mono text-sm uppercase tracking-widest">
+          <a
+            href={dashboardUrl}
+            className="underline decoration-mute underline-offset-8 hover:decoration-foreground"
+          >
+            Open the PostHog dashboard ↗
+          </a>
+        </p>
+      )}
+    </>
   );
 }
 
@@ -240,8 +302,17 @@ export default function BuildNotesPage() {
         </p>
       </Section>
 
+      {/* Live numbers */}
+      <Section label="05 · Live data" title="This site's numbers">
+        <p className="mb-8 max-w-2xl text-lg leading-relaxed">
+          Read from PostHog&rsquo;s query API on the server, refreshed every 10 minutes. Only visits to
+          the live site count.
+        </p>
+        <LiveNumbers />
+      </Section>
+
       {/* Performance */}
-      <Section label="05 · Performance" title="Measured">
+      <Section label="06 · Performance" title="Measured">
         <p className="max-w-2xl text-lg leading-relaxed">
           Lighthouse runs against the live site showed the analytics library blocking the page: on phones,
           the case study page had 1.2 s of blocking time, most of it from a single PostHog task during
@@ -271,7 +342,7 @@ export default function BuildNotesPage() {
       </Section>
 
       {/* AWS mapping */}
-      <Section label="06 · On AWS" title="How it would map">
+      <Section label="07 · On AWS" title="How it would map">
         <p className="max-w-2xl text-lg leading-relaxed">
           The site runs on free hosts. On AWS, each host would be replaced by an equivalent service.
           This migration hasn&rsquo;t been done; the table is a plan.
