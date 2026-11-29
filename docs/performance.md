@@ -42,3 +42,23 @@ Accessibility, Best Practices and SEO stayed at 100.
 Method difference: the "after" runs blocked PostHog's event-sending address (`us.i.posthog.com`) so the test visits wouldn't count as real ones in analytics. PostHog's library and settings still loaded from its asset server as before. Sending events is network work, not main-thread work, so it shouldn't affect TBT. It's noted here for completeness.
 
 **Remaining:** 310 ms TBT on `/voidauto` mobile, which is still above Lighthouse's 200 ms "good" mark. Next candidates, measured before changing anything: React hydration of the page itself, and the overview video starting at load.
+
+## Launch check: 2026-11-29 (live, after PRs #14 and #15)
+
+Median of 3 runs, mobile, same method.
+
+| Page | Perf | TBT | CLS | Weight | Runs (TBT) |
+|---|---|---|---|---|---|
+| `/` | 100 | 74 ms | 0.052 | 645 KB | 78 / 74 / 64 |
+| `/voidauto` | 78 | **985 ms** | 0 | 504 KB | 985 / 1,024 / 772 |
+| `/how-this-site-was-built` | 81 | 800 ms | 0 | 428 KB | 101 / 923 / 800 |
+
+Accessibility, Best Practices and SEO: 100 on all three pages. (The 404 page can't be scored: Lighthouse stops on a 404 status, which is the correct response for that page.)
+
+**Finding:** the 310 ms result above didn't hold. The deferred PostHog chunk (368 KB of code) still runs one 0.4–1.0 s task. Deferring it changes *when* that task runs, and whether it lands inside Lighthouse's blocking-time window varies from run to run (the build-notes page swung from 101 to 923 ms). The 310 ms median was a favourable set of runs, not a stable result. An earlier single run also showed CPU load on the test machine inflating results, so these runs were made with the local dev server stopped.
+
+**Change 2:** import PostHog's "slim" build (`posthog-js/dist/module.slim`), which leaves out add-ons the site doesn't use. The PostHog chunk drops from 368 KB to 154 KB of code. Preview deployments don't load PostHog, so this can only be measured live after merging.
+
+**After change 2 (live):** _to measure, 5 runs per page._
+
+Home page CLS per run: 0.001 / 0.052 / 0.052. In the 0.052 runs the `#work` section moved down, most likely when the web font swapped in and the intro text above it grew taller (Lighthouse names the font file as the cause in run 1). Under Lighthouse's 0.1 "good" threshold; not changed.

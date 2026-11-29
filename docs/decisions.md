@@ -57,7 +57,7 @@ One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 
 **Decision:** Option 2. The fallback (a Next.js route handler instead of NestJS) stays available if the API slice slips.
 
-**Result:** _to fill in at launch._
+**Result (2026-11-29):** The full v1 is live in four days: home page, VoidAuto case study, build-notes page, contact form with API, database and email alerts, analytics, and a downloadable résumé. The fallback wasn't needed.
 
 ---
 
@@ -143,4 +143,4 @@ One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 
 **Decision:** Option 2. This replaces the earlier choice to start PostHog in `instrumentation-client.ts` before the page becomes interactive.
 
-**Result:** Measured live, median of 3 runs: `/voidauto` mobile 75 → 93, TBT 1,235 → 310 ms; desktop 86 → 98. The home page held at 100. Details and method: `docs/performance.md`.
+**Result:** First measured live (median of 3 runs): `/voidauto` mobile 75 → 93, TBT 1,235 → 310 ms. At the launch check the same page measured 985 ms: deferring the work moves the task but doesn't remove it, so results depend on timing. Follow-up: switched to PostHog's slim build (368 KB → 154 KB of code), to be measured live. Details: `docs/performance.md`.

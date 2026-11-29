@@ -230,27 +230,7 @@ export default function VoidAutoPage() {
         title="Automation pipeline"
         lead="Features land as small, named slices, each with its own editor command. The command opens the main scene, wires up components and data, and refuses to run if the scene isn't in the state it expects, rather than half-applying a change."
       >
-        <dl className="grid gap-px border border-rule bg-rule sm:grid-cols-3">
-          {[
-            ["234", "editor automation scripts, one per slice or fix"],
-            ["41", "focused check scripts that assert gameplay rules"],
-            ["119", "of those for the world graph and encounters"],
-          ].map(([value, label]) => (
-            <div key={label} className="bg-background p-6">
-              <dt className="sr-only">{label}</dt>
-              <dd>
-                <span className="block text-5xl font-black tracking-tight font-stretch-extra-condensed text-voidauto">
-                  {value}
-                </span>
-                <span className="mt-2 block font-mono text-xs uppercase tracking-wider text-mute">
-                  {label}
-                </span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <Label className="mt-3">Counted from the project, November 2026</Label>
-        <div className="mt-10">
+        <div>
           <Points
             items={[
               "Editor helpers for component setup, ScriptableObject generation and scene wiring",
