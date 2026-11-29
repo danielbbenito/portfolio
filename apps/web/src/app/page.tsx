@@ -134,7 +134,7 @@ export default function Home() {
           <div className="col-span-12 lg:col-span-8">
             <p className="max-w-2xl text-lg leading-relaxed">
               My first full-stack project: a Next.js front end, a NestJS contact API backed by PostgreSQL,
-              and one analytics wrapper feeding PostHog and GA4. Built with AI-assisted development, with
+              and one analytics wrapper feeding PostHog and GA4. Built with an AI coding assistant, with
               the decisions, trade-offs and measurements written up.
             </p>
             <Link
