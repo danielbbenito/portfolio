@@ -23,9 +23,7 @@ const facts = [
   ["Genre", "Incremental autobattler / short JRPG"],
   ["Engine", "Unity 6.3 LTS · C# · 2D URP"],
   ["Status", "Active prototype · vertical slice, not released"],
-  ["Scope", "~48–50 rooms planned for the slice"],
-  ["Code", "Private · walkthrough on request"],
-];
+  ["Scope", "~48–50 rooms planned for the slice"],];
 
 // One story section: number, title, intro, then whatever figures/lists it needs.
 function Story({
@@ -276,7 +274,7 @@ export default function VoidAutoPage() {
       {/* Call to action */}
       <section className="border-t border-rule py-16 sm:py-24">
         <p className="max-w-2xl text-2xl leading-snug">
-          The code is private, but I&rsquo;m happy to walk through any part of it on a call.
+          Questions about VoidAuto or the tools behind it are welcome.
         </p>
         <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4 font-mono text-sm uppercase tracking-widest">
           <Link
