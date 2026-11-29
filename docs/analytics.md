@@ -32,3 +32,7 @@ Session recording and surveys are off.
 1. Add it to `AnalyticsEvents` in `analytics.ts` (name + properties).
 2. Call `track("new_event", { ... })` where it happens, or use `<TrackedLink>` for a link.
 3. Add a row to the table above. If it should go to GA, add it to `GA_EVENTS` and mark it as a key event in GA4.
+
+## Live numbers on the site
+
+`/how-this-site-was-built` shows live totals (visits in 7 and 30 days, case-study openers, message senders, résumé downloads). `apps/web/src/lib/live-stats.ts` runs one HogQL query against PostHog's query API on the server, with a read-only personal API key (`POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, set in Vercel only). The result is cached with `"use cache"` and refreshed in the background every 10 minutes, so the page stays static and PostHog gets a few requests an hour at most. Only events from `danielbbenito.vercel.app` count. If the key is missing or the query fails, the page says the numbers are unavailable.

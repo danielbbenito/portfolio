@@ -144,3 +144,20 @@ One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 **Decision:** Option 2. This replaces the earlier choice to start PostHog in `instrumentation-client.ts` before the page becomes interactive.
 
 **Result:** First measured live (median of 3 runs): `/voidauto` mobile 75 → 93, TBT 1,235 → 310 ms. At the launch check the same page measured 985 ms: deferring the work moves the task but doesn't remove it, so results depend on timing. Follow-up: switched to PostHog's slim build (368 KB → 154 KB of code). Local runs then turned out too noisy to compare, so the final check used PageSpeed Insights (Lighthouse on Google's servers): every page scores 100 on mobile, with 20–50 ms blocking time. Details: `docs/performance.md`.
+
+---
+
+## 2026-11-29 — Live analytics on the build-notes page
+
+**Problem:** The analytics setup was only visible in PostHog and GA, so showing it meant sending screenshots separately.
+
+**Options:**
+1. Embed a public PostHog dashboard in the page (no code, but loads PostHog's dashboard app inside the page).
+2. Query PostHog from the server and show a few totals in the site's own design, plus a link to a public dashboard.
+3. A public GA4 report in Looker Studio (same embedding cost as 1; GA only counts visitors who allowed cookies).
+
+**Trade-offs:** Option 2 is a little code and needs a secret API key on Vercel, but visitors download nothing extra and the page keeps its performance. PostHog's docs recommend its Endpoints feature over the query API for code that runs a query repeatedly; with a 10-minute cache this site sends a few queries an hour, well under the query API's limits, so the simpler API is used for now.
+
+**Decision:** Option 2. One HogQL query, cached for 10 minutes with `"use cache"` and `cacheLife`. Read-only key, server only.
+
+**Result:** Checked locally against a mock PostHog server: the numbers, percentages and update time render; the page is still prerendered as static (revalidate 10 min); no horizontal scroll at 375 px. Live result: _after the key is added on Vercel._
