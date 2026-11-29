@@ -1,16 +1,20 @@
 # Decision log
 
-Format: problem → options → trade-offs → decision → result.
+Format: problem → options → trade-offs → decision → result. Each entry also notes who proposed it.
 
 ---
 
 ## 2026-11-25 — Repo shape: monorepo
+
+**Proposed by:** Claude, accepted by Daniel.
 
 Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 
 ---
 
 ## 2026-11-26 — Monorepo tooling: npm workspaces
+
+**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** Two apps in one repo need a way to install and run them together without two separate setups.
 
@@ -23,11 +27,13 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Decision:** npm workspaces, no build orchestrator.
 
-**Result:** _to fill in after the apps are scaffolded and running._
+**Result:** One `npm install` at the root covers both apps, with one lockfile. Vercel builds `apps/web` and Render builds `apps/api` from the same repository, and no build tool beyond npm has been needed.
 
 ---
 
 ## 2026-11-26 — Web app scaffold options
+
+**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** `create-next-app` asks several setup questions; the answers shape every file after it.
 
@@ -46,6 +52,8 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 ## 2026-11-27 — Fast-track to a complete v1
 
+**Proposed by:** Daniel (Claude laid out the options).
+
 **Problem:** Hiring for the target role is moving quickly; the original learn-by-typing pace would take too long. But a site without the contact API and analytics wouldn't show the full-stack skills the role asks for.
 
 **Options:**
@@ -62,6 +70,8 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 ---
 
 ## 2026-11-27 — Contact API: how it's built
+
+**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** The contact form needs an API that validates input, keeps spam out, limits abuse and stores messages in PostgreSQL, built fast, by a beginner, with no PostgreSQL or Docker installed locally.
 
@@ -82,6 +92,8 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 ## 2026-11-27 — Hosting for the API and database
 
+**Proposed by:** Claude, accepted by Daniel after comparing Netlify for the website (kept Vercel: built by the Next.js team, and Netlify wouldn't host the API either).
+
 **Problem:** The API and database need a free or very cheap home. Tiers change often, so they were checked at setup time.
 
 **Options (checked 2026-11-27):**
@@ -98,6 +110,8 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 ## 2026-11-27 — Email alert for new messages
 
+**Proposed by:** Claude, accepted by Daniel.
+
 **Problem:** Messages were stored but nothing told me they'd arrived.
 
 **Options:**
@@ -109,11 +123,13 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Decision:** Resend. The alert is sent after the message is saved and never fails the request: if email is down, the message is still in the database. Reply-to is the visitor's address, so replying answers them directly.
 
-**Result:** _to fill in after the first real alert arrives._
+**Result:** Working in production since 2026-11-27. A test message sent through the live form arrived from `onboarding@resend.dev`, with the right subject and reply-to. (One earlier test was sent before the new version had finished deploying, so it was saved but not emailed, as expected.)
 
 ---
 
 ## 2026-11-27 — Analytics: one wrapper, two tools, consent only where needed
+
+**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** The site should show which projects people read and whether they get in touch, using PostHog and GA4 (both named in the target role), without a cookie wall in front of a portfolio.
 
@@ -126,4 +142,23 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Decision:** Option 2. A single `track(event, props)` with a typed event schema (`apps/web/src/lib/analytics.ts`, documented in `docs/analytics.md`) sends to both. Analytics starts in `instrumentation-client.ts`, which runs before the page becomes interactive. Both tools switch off cleanly when their env vars are missing, so local dev and previews send nothing.
 
-**Result:** Checked locally with dummy IDs: the consent bar appears; "Allow" loads GA and sets `_ga` cookies; clicking the case-study link pushed `case_study_opened` to GA and attempted a PostHog send; PostHog stored nothing in cookies or localStorage. Live numbers: _to fill in once real traffic arrives._
+**Result:** Checked locally with dummy IDs: the consent bar appears; "Allow" loads GA and sets `_ga` cookies; clicking the case-study link pushed `case_study_opened` to GA and attempted a PostHog send; PostHog stored nothing in cookies or localStorage. Live (2026-11-29): both tools received page views and `case_study_opened` from the production site. Live traffic numbers: _to fill in once real visitors arrive._
+
+---
+
+## 2026-11-29 — Performance: load PostHog after the page is idle
+
+**Proposed by:** Claude, accepted by Daniel.
+
+**Problem:** Measured live, `/voidauto` on mobile scored 75 with 1,235 ms Total Blocking Time. The cause was the PostHog chunk (126 KB compressed) running a 0.8–1.0 s task during page load, partly for add-ons the site doesn't use.
+
+**Options:**
+1. Keep PostHog as is (simplest, but the page stalls on phones).
+2. Load PostHog only after the page has loaded and the browser is idle, and switch off unused add-ons.
+3. Drop PostHog and rely on GA4 alone (no blocking, but loses cookieless funnels for every visitor).
+
+**Trade-offs:** Option 2 keeps all the data. The cost: events fired in the first second or two are queued, and a visitor who leaves within that window isn't counted by PostHog. That's an acceptable loss for a portfolio.
+
+**Decision:** Option 2. This replaces the earlier choice to start PostHog in `instrumentation-client.ts` before the page becomes interactive.
+
+**Result:** Measured live, median of 3 runs: `/voidauto` mobile 75 → 93, TBT 1,235 → 310 ms; desktop 86 → 98. The home page held at 100. Details and method: `docs/performance.md`.
