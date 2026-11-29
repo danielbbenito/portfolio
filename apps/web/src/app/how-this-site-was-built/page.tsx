@@ -263,16 +263,8 @@ export default function BuildNotesPage() {
         </p>
       </Section>
 
-      {/* How I worked */}
-      <Section label="06 · Workflow" title="AI-assisted">
-        <p className="max-w-2xl text-lg leading-relaxed">
-          Built with Claude, an AI coding assistant, in small pull requests: one feature or fix each,
-          reviewed and merged on GitHub.
-        </p>
-      </Section>
-
       {/* AWS mapping */}
-      <Section label="07 · On AWS" title="How it would map">
+      <Section label="06 · On AWS" title="How it would map">
         <p className="max-w-2xl text-lg leading-relaxed">
           The site runs on free hosts. On AWS, each host would be replaced by an equivalent service.
           This migration hasn&rsquo;t been done; the table is a plan.
