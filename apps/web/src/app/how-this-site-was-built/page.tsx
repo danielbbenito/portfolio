@@ -241,32 +241,32 @@ export default function BuildNotesPage() {
       </Section>
 
       {/* Performance */}
-      <Section label="05 · Performance" title="Before and after">
+      <Section label="05 · Performance" title="Measured">
         <p className="max-w-2xl text-lg leading-relaxed">
-          Measured on the live site with Lighthouse: median of three runs, simulating a mid-range phone.
-          On phones, the case study page had 1.2 s of blocking time. Most of it came from the analytics
-          library, which ran a single 0.8&ndash;1.0 s task while the page loaded.
+          Lighthouse runs against the live site showed the analytics library blocking the page: on phones,
+          the case study page had 1.2 s of blocking time, most of it from a single PostHog task during
+          page load.
         </p>
         <p className="mt-4 max-w-2xl leading-relaxed">
-          The change: PostHog now loads after the page has loaded and the browser is idle, events wait in
-          a queue until then, and unused add-ons (heatmaps, dead-click tracking, web vitals) are off. The
-          live site was then measured again the same way.
+          Two changes: PostHog now loads after the page has loaded and the browser is idle, with events
+          queued until then; and it uses PostHog&rsquo;s slim build with unused add-ons off, which cuts
+          its code from 368 KB to 154 KB.
         </p>
         <div className="mt-8">
           <Table
-            head={["Page", "Device", "Score", "Blocking time (TBT)"]}
+            head={["Page", "Score (phone)", "Blocking time", "Largest paint"]}
             rows={[
-              ["/voidauto", "Phone", "75 → 93", "1,235 → 310 ms"],
-              ["/voidauto", "Desktop", "86 → 98", "130 → 83 ms"],
-              ["Home", "Phone", "98 → 100", "67 → 73 ms"],
-              ["Home", "Desktop", "100 → 100", "0 → 0 ms"],
+              ["Home", "100", "20 ms", "0.9 s"],
+              ["/voidauto", "100", "20 ms", "0.9 s"],
+              ["/how-this-site-was-built", "100", "50 ms", "0.9 s"],
             ]}
           />
         </div>
         <p className="mt-6 max-w-2xl text-sm leading-relaxed text-mute">
-          Accessibility, best practices and SEO scored 100 before and after. The same build served
-          locally showed no blocking time, so only live measurements are compared. 310 ms is above
-          Lighthouse&rsquo;s 200 ms threshold for &ldquo;good&rdquo;.
+          After both changes, measured with PageSpeed Insights, which runs Lighthouse on Google&rsquo;s
+          servers (mobile, November 2026). Accessibility, best practices and SEO: 100 on every page.
+          Runs on my own machine varied too much to compare (152 to 1,499 ms on the same page), so the
+          final numbers come from PageSpeed Insights.
         </p>
       </Section>
 
