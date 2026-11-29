@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   title: "VoidAuto case study — Daniel B. Benito",
   description:
     "An incremental autobattler prototype in Unity/C#, and the authoring tools, constrained encounter generation and automation behind it.",
+  openGraph: {
+    title: "VoidAuto case study — Daniel B. Benito",
+    description:
+      "An incremental autobattler prototype in Unity/C#, and the authoring tools, constrained encounter generation and automation behind it.",
+    url: "/voidauto",
+  },
 };
 
 const facts = [

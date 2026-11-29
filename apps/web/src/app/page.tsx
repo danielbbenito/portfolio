@@ -6,6 +6,7 @@ import { Label } from "@/components/Label";
 import { LoopVideo } from "@/components/LoopVideo";
 import { TitleBlock } from "@/components/TitleBlock";
 import { TrackedLink } from "@/components/TrackedLink";
+import { RESUME_URL } from "@/lib/site";
 import { WorldGraphFigure } from "@/components/WorldGraphFigure";
 
 // Stack & tools list in the About section: group name, then items.
@@ -238,6 +239,15 @@ export default function Home() {
                 className="text-mute underline decoration-rule underline-offset-8 hover:text-foreground"
               >
                 GitHub ↗
+              </TrackedLink>
+              <TrackedLink
+                href={RESUME_URL}
+                download
+                event="resume_downloaded"
+                eventProps={{ from: "contact" }}
+                className="ml-8 text-mute underline decoration-rule underline-offset-8 hover:text-foreground"
+              >
+                Résumé (PDF) ↓
               </TrackedLink>
             </p>
           </div>

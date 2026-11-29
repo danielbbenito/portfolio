@@ -19,6 +19,7 @@ Session recording and surveys are off.
 | `contact_submitted` | none | The API accepts the contact form | PostHog, GA (key event) |
 | `contact_failed` | `reason: "validation" \| "rate_limited" \| "network"` | The contact form gets an error | PostHog |
 | `outbound_clicked` | `target: "email" \| "github"` | The email address or GitHub link is clicked | PostHog |
+| `resume_downloaded` | `from: "header" \| "contact"` | The résumé PDF link is clicked | PostHog, GA (key event) |
 
 ## Questions this should answer
 

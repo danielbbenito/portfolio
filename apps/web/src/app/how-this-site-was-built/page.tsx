@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   title: "How this site was built — Daniel B. Benito",
   description:
     "Build notes for this portfolio: a Next.js front end, a NestJS contact API on PostgreSQL, one analytics wrapper for PostHog and GA4, and the measurements behind it.",
+  openGraph: {
+    title: "How this site was built — Daniel B. Benito",
+    description:
+      "Build notes for this portfolio: a Next.js front end, a NestJS contact API on PostgreSQL, one analytics wrapper for PostHog and GA4, and the measurements behind it.",
+    url: "/how-this-site-was-built",
+  },
 };
 
 const REPO = "https://github.com/danielbbenito/portfolio";
@@ -220,6 +226,7 @@ export default function BuildNotesPage() {
               [<span key="e" className={code}>contact_submitted</span>, "The API accepts the contact form", "PostHog, GA4 (key event)"],
               [<span key="e" className={code}>contact_failed</span>, "The form gets an error; the reason is attached", "PostHog"],
               [<span key="e" className={code}>outbound_clicked</span>, "The email or GitHub link is clicked", "PostHog"],
+              [<span key="e" className={code}>resume_downloaded</span>, "The résumé PDF link is clicked", "PostHog, GA4 (key event)"],
             ]}
           />
         </div>

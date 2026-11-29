@@ -9,12 +9,14 @@ type Props<E extends AnalyticsEvent> = React.ComponentProps<"a"> & {
   eventProps: AnalyticsEvents[E];
 };
 
-// A link that sends an analytics event when clicked. Internal paths use Next's <Link>.
+// A link that sends an analytics event when clicked. Internal pages use Next's <Link>;
+// files (e.g. the résumé PDF) and external sites use a plain <a>.
 export function TrackedLink<E extends AnalyticsEvent>({ href, event, eventProps, onClick, ...rest }: Props<E>) {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     track(event, eventProps);
     onClick?.(e);
   };
-  if (href.startsWith("/")) return <Link href={href} onClick={handleClick} {...rest} />;
+  const isPage = href.startsWith("/") && !/\.\w+$/.test(href);
+  if (isPage) return <Link href={href} onClick={handleClick} {...rest} />;
   return <a href={href} onClick={handleClick} {...rest} />;
 }
