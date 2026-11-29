@@ -1,20 +1,16 @@
 # Decision log
 
-Format: problem → options → trade-offs → decision → result. Each entry also notes who proposed it.
+Format: problem → options → trade-offs → decision → result.
 
 ---
 
 ## 2026-11-25 — Repo shape: monorepo
 
-**Proposed by:** Claude, accepted by Daniel.
-
-Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
+One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 
 ---
 
 ## 2026-11-26 — Monorepo tooling: npm workspaces
-
-**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** Two apps in one repo need a way to install and run them together without two separate setups.
 
@@ -33,8 +29,6 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 ## 2026-11-26 — Web app scaffold options
 
-**Proposed by:** Claude, accepted by Daniel.
-
 **Problem:** `create-next-app` asks several setup questions; the answers shape every file after it.
 
 **Options taken / trade-offs:**
@@ -52,8 +46,6 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 ## 2026-11-27 — Fast-track to a complete v1
 
-**Proposed by:** Daniel (Claude laid out the options).
-
 **Problem:** Hiring for the target role is moving quickly; the original learn-by-typing pace would take too long. But a site without the contact API and analytics wouldn't show the full-stack skills the role asks for.
 
 **Options:**
@@ -63,15 +55,13 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Trade-offs:** Option 1 gets a link out sooner but the first impression shows little web/back-end work. Option 3 teaches more deeply but misses the hiring window. Option 2 delays the link by roughly a week but the first impression is the full story; teaching becomes breadth-first.
 
-**Decision:** Option 2 (Daniel's call). Claude implements; Daniel directs content/design, reviews, and runs all git operations in Sourcetree. Daniel applies/expresses interest in parallel rather than waiting on the site. The CLAUDE.md fallback (Next.js route handler instead of NestJS) stays available if the API slice slips.
+**Decision:** Option 2. The fallback (a Next.js route handler instead of NestJS) stays available if the API slice slips.
 
 **Result:** _to fill in at launch._
 
 ---
 
 ## 2026-11-27 — Contact API: how it's built
-
-**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** The contact form needs an API that validates input, keeps spam out, limits abuse and stores messages in PostgreSQL, built fast, by a beginner, with no PostgreSQL or Docker installed locally.
 
@@ -92,8 +82,6 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 ## 2026-11-27 — Hosting for the API and database
 
-**Proposed by:** Claude, accepted by Daniel after comparing Netlify for the website (kept Vercel: built by the Next.js team, and Netlify wouldn't host the API either).
-
 **Problem:** The API and database need a free or very cheap home. Tiers change often, so they were checked at setup time.
 
 **Options (checked 2026-11-27):**
@@ -102,15 +90,13 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Trade-offs:** Render's cold start would make the first message after a quiet spell slow. Mitigation: the form pings `GET /health` when the page loads, so the API is waking while the visitor types. A paid always-on instance is the fix if it still feels slow.
 
-**Decision:** Web on Vercel, API on Render (free), database on Neon (free). Daniel creates the accounts.
+**Decision:** Web on Vercel, API on Render (free), database on Neon (free).
 
 **Result (2026-11-27):** All three live, all in Singapore except Vercel's global CDN. Site at `danielbbenito.vercel.app` (the first generated domain redirects there); API at `portfolio-api-m8my.onrender.com`. Render's first deploy took 1 min 21 s; the API connected to Neon and ran the migration on startup. Checked from outside: both pages 200, `/health` ok, an empty body gets 400, and CORS allows only the site's domain. The database driver warned that `sslmode=require` will mean weaker checks in its next major version; the fix is `sslmode=verify-full` in `DATABASE_URL`. Every merge to `main` redeploys both apps automatically.
 
 ---
 
 ## 2026-11-27 — Email alert for new messages
-
-**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** Messages were stored but nothing told me they'd arrived.
 
@@ -129,8 +115,6 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 ## 2026-11-27 — Analytics: one wrapper, two tools, consent only where needed
 
-**Proposed by:** Claude, accepted by Daniel.
-
 **Problem:** The site should show which projects people read and whether they get in touch, using PostHog and GA4 (both named in the target role), without a cookie wall in front of a portfolio.
 
 **Options:**
@@ -147,8 +131,6 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 ---
 
 ## 2026-11-29 — Performance: load PostHog after the page is idle
-
-**Proposed by:** Claude, accepted by Daniel.
 
 **Problem:** Measured live, `/voidauto` on mobile scored 75 with 1,235 ms Total Blocking Time. The cause was the PostHog chunk (126 KB compressed) running a 0.8–1.0 s task during page load, partly for add-ons the site doesn't use.
 

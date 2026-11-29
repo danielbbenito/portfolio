@@ -2,7 +2,7 @@
 
 My reference while building this site. Using it is fine; it's mine.
 
-**Rule:** each entry starts as a draft from Claude (marked ✎). I rewrite it in my own words once I've used the idea, and remove the ✎. A rewritten entry beats a correct one I don't understand.
+**Rule:** each entry starts as a draft (marked ✎). I rewrite it in my own words once I've used the idea, and remove the ✎. A rewritten entry beats a correct one I don't understand.
 
 ---
 
