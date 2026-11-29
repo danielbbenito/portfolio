@@ -38,7 +38,9 @@ declare global {
 // PostHog's library is large (~126 KB compressed). Loading it up front blocked the page for
 // ~0.8 s on a mid-range phone, so it is downloaded only after the page has loaded and the
 // browser is idle. Events tracked before then wait in `queue` and are sent once it's ready.
-type PostHogClient = typeof import("posthog-js").default;
+// The "slim" build leaves out add-ons this site doesn't use (heatmaps, surveys, recording...),
+// so there is less JavaScript to download and run.
+type PostHogClient = typeof import("posthog-js/dist/module.slim").default;
 let posthog: PostHogClient | null = null;
 const queue: [AnalyticsEvent, object][] = [];
 
@@ -56,7 +58,7 @@ function whenIdleAfterLoad(run: () => void) {
 
 async function loadPostHog() {
   try {
-    const { default: client } = await import("posthog-js");
+    const { default: client } = await import("posthog-js/dist/module.slim");
     client.init(POSTHOG_KEY!, {
       api_host: POSTHOG_HOST,
       defaults: "2026-05-30", // includes page views on client-side navigation
