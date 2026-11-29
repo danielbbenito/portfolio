@@ -8,6 +8,13 @@ import { TitleBlock } from "@/components/TitleBlock";
 import { TrackedLink } from "@/components/TrackedLink";
 import { WorldGraphFigure } from "@/components/WorldGraphFigure";
 
+// Stack & tools list in the About section: group name, then items.
+const stack: [string, string[]][] = [
+  ["Game development", ["Unity", "C#", "Unity Editor tooling", "ScriptableObjects"]],
+  ["Web · used to build this site", ["TypeScript", "Next.js", "React", "Tailwind CSS", "NestJS", "PostgreSQL"]],
+  ["Tools & services", ["Git", "GitHub", "Generative AI", "Vercel", "PostHog", "Google Analytics"]],
+];
+
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6">
@@ -134,8 +141,8 @@ export default function Home() {
           <div className="col-span-12 lg:col-span-8">
             <p className="max-w-2xl text-lg leading-relaxed">
               My first full-stack project: a Next.js front end, a NestJS contact API backed by PostgreSQL,
-              and one analytics wrapper feeding PostHog and GA4. Built with AI-assisted development, with
-              the decisions, trade-offs and measurements written up.
+              and one analytics wrapper feeding PostHog and GA4, with the decisions, trade-offs and
+              measurements written up.
             </p>
             <Link
               href="/how-this-site-was-built"
@@ -186,6 +193,24 @@ export default function Home() {
               BS Entertainment Media Computing, CIIT College of Arts and Technology · 3 years of BS
               Architecture, UP Diliman
             </p>
+
+            <h3 className="mt-14 font-mono text-xs uppercase tracking-widest text-mute">Stack &amp; tools</h3>
+            <dl className="mt-4 grid gap-5">
+              {stack.map(([group, items]) => (
+                <div key={group} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                  <dt className="font-mono text-xs uppercase tracking-wider text-mute sm:pt-0.5">{group}</dt>
+                  <dd>
+                    <ul className="flex flex-wrap gap-2">
+                      {items.map((item) => (
+                        <li key={item} className="border border-rule px-2.5 py-1 text-sm">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 

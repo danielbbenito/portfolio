@@ -6,7 +6,7 @@ Format: problem → options → trade-offs → decision → result.
 
 ## 2026-11-25 — Repo shape: monorepo
 
-Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
+One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 
 ---
 
@@ -23,7 +23,7 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Decision:** npm workspaces, no build orchestrator.
 
-**Result:** _to fill in after the apps are scaffolded and running._
+**Result:** One `npm install` at the root covers both apps, with one lockfile. Vercel builds `apps/web` and Render builds `apps/api` from the same repository, and no build tool beyond npm has been needed.
 
 ---
 
@@ -55,7 +55,7 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Trade-offs:** Option 1 gets a link out sooner but the first impression shows little web/back-end work. Option 3 teaches more deeply but misses the hiring window. Option 2 delays the link by roughly a week but the first impression is the full story; teaching becomes breadth-first.
 
-**Decision:** Option 2 (Daniel's call). Claude implements; Daniel directs content/design, reviews, and runs all git operations in Sourcetree. Daniel applies/expresses interest in parallel rather than waiting on the site. The CLAUDE.md fallback (Next.js route handler instead of NestJS) stays available if the API slice slips.
+**Decision:** Option 2. The fallback (a Next.js route handler instead of NestJS) stays available if the API slice slips.
 
 **Result:** _to fill in at launch._
 
@@ -90,7 +90,7 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Trade-offs:** Render's cold start would make the first message after a quiet spell slow. Mitigation: the form pings `GET /health` when the page loads, so the API is waking while the visitor types. A paid always-on instance is the fix if it still feels slow.
 
-**Decision:** Web on Vercel, API on Render (free), database on Neon (free). Daniel creates the accounts.
+**Decision:** Web on Vercel, API on Render (free), database on Neon (free).
 
 **Result (2026-11-27):** All three live, all in Singapore except Vercel's global CDN. Site at `danielbbenito.vercel.app` (the first generated domain redirects there); API at `portfolio-api-m8my.onrender.com`. Render's first deploy took 1 min 21 s; the API connected to Neon and ran the migration on startup. Checked from outside: both pages 200, `/health` ok, an empty body gets 400, and CORS allows only the site's domain. The database driver warned that `sslmode=require` will mean weaker checks in its next major version; the fix is `sslmode=verify-full` in `DATABASE_URL`. Every merge to `main` redeploys both apps automatically.
 
@@ -109,7 +109,7 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Decision:** Resend. The alert is sent after the message is saved and never fails the request: if email is down, the message is still in the database. Reply-to is the visitor's address, so replying answers them directly.
 
-**Result:** _to fill in after the first real alert arrives._
+**Result:** Working in production since 2026-11-27. A test message sent through the live form arrived from `onboarding@resend.dev`, with the right subject and reply-to. (One earlier test was sent before the new version had finished deploying, so it was saved but not emailed, as expected.)
 
 ---
 
@@ -126,4 +126,21 @@ Recorded in CLAUDE.md (Architecture). One public repo holding `apps/web` (Next.j
 
 **Decision:** Option 2. A single `track(event, props)` with a typed event schema (`apps/web/src/lib/analytics.ts`, documented in `docs/analytics.md`) sends to both. Analytics starts in `instrumentation-client.ts`, which runs before the page becomes interactive. Both tools switch off cleanly when their env vars are missing, so local dev and previews send nothing.
 
-**Result:** Checked locally with dummy IDs: the consent bar appears; "Allow" loads GA and sets `_ga` cookies; clicking the case-study link pushed `case_study_opened` to GA and attempted a PostHog send; PostHog stored nothing in cookies or localStorage. Live numbers: _to fill in once real traffic arrives._
+**Result:** Checked locally with dummy IDs: the consent bar appears; "Allow" loads GA and sets `_ga` cookies; clicking the case-study link pushed `case_study_opened` to GA and attempted a PostHog send; PostHog stored nothing in cookies or localStorage. Live (2026-11-29): both tools received page views and `case_study_opened` from the production site. Live traffic numbers: _to fill in once real visitors arrive._
+
+---
+
+## 2026-11-29 — Performance: load PostHog after the page is idle
+
+**Problem:** Measured live, `/voidauto` on mobile scored 75 with 1,235 ms Total Blocking Time. The cause was the PostHog chunk (126 KB compressed) running a 0.8–1.0 s task during page load, partly for add-ons the site doesn't use.
+
+**Options:**
+1. Keep PostHog as is (simplest, but the page stalls on phones).
+2. Load PostHog only after the page has loaded and the browser is idle, and switch off unused add-ons.
+3. Drop PostHog and rely on GA4 alone (no blocking, but loses cookieless funnels for every visitor).
+
+**Trade-offs:** Option 2 keeps all the data. The cost: events fired in the first second or two are queued, and a visitor who leaves within that window isn't counted by PostHog. That's an acceptable loss for a portfolio.
+
+**Decision:** Option 2. This replaces the earlier choice to start PostHog in `instrumentation-client.ts` before the page becomes interactive.
+
+**Result:** Measured live, median of 3 runs: `/voidauto` mobile 75 → 93, TBT 1,235 → 310 ms; desktop 86 → 98. The home page held at 100. Details and method: `docs/performance.md`.

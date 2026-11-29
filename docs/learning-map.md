@@ -81,4 +81,4 @@ Unity comparisons are in *italics*.
 ### 3c. Decisions
 1. Use the format problem → options → trade-offs → decision → result, in `docs/decisions.md`.
 2. Name the costs honestly: the free API sleeps (about 50 s to wake, softened by a warm-up ping), migrations run on startup (fine for one instance), there's no CAPTCHA (honeypot and timing check instead).
-3. Say what was AI-assisted and what you understand yourself. The interview goal is explaining these ideas, not having memorised every line.
+3. The interview goal is explaining these ideas and their trade-offs, not having memorised every line.
