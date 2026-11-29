@@ -160,4 +160,4 @@ One public repo holding `apps/web` (Next.js) and `apps/api` (NestJS).
 
 **Decision:** Option 2. One HogQL query, cached for 10 minutes with `"use cache"` and `cacheLife`. Read-only key, server only.
 
-**Result:** Checked locally against a mock PostHog server: the numbers, percentages and update time render; the page is still prerendered as static (revalidate 10 min); no horizontal scroll at 375 px. Live result: _after the key is added on Vercel._
+**Result:** Checked locally against a mock PostHog server: the numbers, percentages and update time render; the page is still prerendered as static (revalidate 10 min); no horizontal scroll at 375 px. Live (2026-11-29, PR #18): the section shows real numbers from PostHog (first fetch 13:23 UTC); Vercel serves the page as a prerendered static page (`x-vercel-cache: PRERENDER`); the API key doesn't appear in the page; the public dashboard link opens the funnel without a login.
