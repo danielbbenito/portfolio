@@ -51,5 +51,3 @@ npm run lint:api
 npm run test:api                         # unit tests
 npm run test:e2e --workspace=api         # end-to-end tests against an in-memory database
 ```
-
-Game project code is private; walkthroughs on request.

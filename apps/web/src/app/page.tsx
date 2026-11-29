@@ -75,7 +75,6 @@ export default function Home() {
             >
               Read the case study →
             </TrackedLink>
-            <Label>Code is private · walkthrough on request</Label>
           </div>
         </section>
 

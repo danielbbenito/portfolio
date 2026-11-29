@@ -33,7 +33,7 @@ A portfolio site for Daniel, a systems-oriented Unity/C# developer (nearly 5 yea
 
 ## Site map (v1)
 - Home: intro → VoidAuto feature (in-game world-graph image dominant) → VoidFarm (compact) → Fatanis (compact) → "How this site was built" teaser → About & experience → Contact (form + juamibenito8@gmail.com + GitHub). No phone number.
-- /voidauto: quick-facts header + video; 3 stories (World Graph tool; constrained encounter generation; automation + acceptance pipeline); lessons; "code available to walk through on request".
+- /voidauto: quick-facts header + video; 3 stories (World Graph tool; constrained encounter generation; automation + acceptance pipeline); lessons. No "code private / walkthrough on request" wording (removed 2026-11-30).
 - /how-this-site-was-built: stack, decisions, event schema, before/after performance, AI-assisted workflow, AWS mapping.
 - Résumé PDF download.
 
