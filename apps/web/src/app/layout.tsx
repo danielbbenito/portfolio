@@ -3,6 +3,7 @@ import { Archivo, JetBrains_Mono } from "next/font/google";
 import { ConsentBar } from "@/components/ConsentBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Archivo is a variable font: one file covers every weight (100–900)
@@ -20,8 +21,19 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  // Makes relative URLs in metadata (like the preview image) absolute.
+  metadataBase: new URL(SITE_URL),
   title: "Daniel B. Benito — Portfolio",
   description: "Unity/C# systems developer moving into full-stack product engineering.",
+  // How the link looks when shared: the image comes from app/opengraph-image.tsx.
+  openGraph: {
+    type: "website",
+    siteName: "Daniel B. Benito",
+    title: "Daniel B. Benito — Portfolio",
+    description: "Unity/C# systems developer moving into full-stack product engineering.",
+    url: "/",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

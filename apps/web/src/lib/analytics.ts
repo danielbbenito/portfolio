@@ -11,12 +11,14 @@ export type AnalyticsEvents = {
   contact_failed: { reason: "validation" | "rate_limited" | "network" };
   /** The email address or GitHub link was clicked. */
   outbound_clicked: { target: "email" | "github" };
+  /** The résumé PDF link was clicked; `from` says where on the site. */
+  resume_downloaded: { from: "header" | "contact" };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;
 
 // Events that also go to Google Analytics; mark them as key events in GA4.
-const GA_EVENTS: AnalyticsEvent[] = ["contact_submitted", "case_study_opened"];
+const GA_EVENTS: AnalyticsEvent[] = ["contact_submitted", "case_study_opened", "resume_downloaded"];
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com";
